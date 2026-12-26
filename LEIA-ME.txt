@@ -1,0 +1,23 @@
+CALENDÁRIO THELÊMICO 2027 — VERSÃO INSTALÁVEL (PWA)
+
+CONTEÚDO
+- index.html: aplicativo
+- manifest.webmanifest: configuração instalável
+- sw.js: cache para uso offline
+- icons/: ícones Android
+
+COMO COLOCAR NO ANDROID
+1. Publique todos os arquivos desta pasta em um endereço HTTPS (por exemplo, um serviço de hospedagem estática).
+2. Abra o endereço no Chrome do Android.
+3. Use o menu do Chrome > Instalar app (ou "Adicionar à tela inicial", conforme a versão).
+4. Depois da primeira abertura com internet, o app poderá abrir offline.
+
+DADOS
+- Os acontecimentos são guardados no armazenamento local do navegador/aplicativo.
+- Use "Exportar backup" regularmente para guardar um arquivo JSON.
+- "Importar backup" restaura/mescla registros.
+- "Imprimir / PDF" permite salvar o calendário/visão atual em PDF pelo Android.
+
+IMPORTANTE
+Este pacote é um PWA instalável, não um APK nativo. Para instalação por link é necessário hospedá-lo em HTTPS.
+Os três dias de abril sobre a escrita do Livro da Lei estão pré-cadastrados; revise e complemente conforme suas fontes e critérios históricos.

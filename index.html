@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171512">
+<meta name="description" content="Calendário Thelêmico 2027 — datas, registros e anotações pessoais.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Calendário Thelêmico 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#12110f;--panel:#1d1b17;--panel2:#26231d;--ink:#eee8d9;--muted:#b8ad98;--gold:#c5a45d;--line:#40392d;--danger:#d67c70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292319 0,#12110f 55%);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 16px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.symbol{width:64px;height:64px;border:1px solid var(--gold);border-radius:18px;margin:0 auto 10px;display:grid;place-items:center;color:var(--gold);font: bold 28px Georgia,serif;box-shadow:0 0 28px #c5a45d18}
+h1{font:normal 25px Georgia,serif;margin:4px 0;color:var(--gold)}header p{margin:4px 0;color:var(--muted);font-size:13px;letter-spacing:.04em}
+main{max-width:760px;margin:auto;padding:16px;display:grid;gap:14px}
+.panel{background:#1d1b17ed;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 8px 24px #0003}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px}.monthbar h2{font:normal 22px Georgia,serif;color:var(--gold);margin:0;text-align:center;flex:1}
+button,.button{background:var(--gold);color:#19160f;border:0;border-radius:10px;padding:10px 13px;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+button.danger{background:#512b27;color:#ffe2dc}
+button:disabled{opacity:.35;cursor:not-allowed}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.week{margin:16px 0 7px;color:var(--muted);text-align:center;font-size:12px;font-weight:700}
+.day{min-height:48px;background:var(--panel2);color:var(--ink);border:1px solid transparent;border-radius:9px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.day.empty{background:transparent;pointer-events:none}.day.selected{border-color:var(--gold);background:#3b3221}.day.today{box-shadow:inset 0 0 0 1px var(--gold)}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.selected-title{font:normal 18px Georgia,serif;color:var(--gold);margin:0 0 10px}
+.event{padding:11px 0;border-top:1px solid var(--line);display:grid;gap:5px}.event:first-child{border-top:0}
+.event strong{font-size:15px}.meta{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}
+form{display:grid;gap:10px}label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#12110f;color:var(--ink);font:inherit}textarea{min-height:75px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1}
+#search{margin-top:10px}.hidden{display:none!important}.note{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font:13px Georgia,serif;padding:10px 16px 28px}
+@media(min-width:600px){.day{min-height:62px}.panel{padding:19px}}
+@media print{body{background:white;color:black}.panel{background:white;color:black;border:1px solid #aaa;box-shadow:none}.day{background:white;color:black;border:1px solid #ccc}.monthbar button,.toolbar,#editor,#search,.actions,footer{display:none!important}header{color:black}h1,.monthbar h2,.selected-title{color:black}}
+</style>
+</head>
+<body>
+<header>
+  <div class="symbol">93</div>
+  <h1>Calendário Thelêmico</h1>
+  <p>2027 · Amor é a Lei, Amor sob Vontade</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="monthbar">
+      <button class="secondary" id="prev" aria-label="Mês anterior">‹</button>
+      <h2 id="monthTitle">Janeiro 2027</h2>
+      <button class="secondary" id="next" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="week"><span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span></div>
+    <div class="days" id="calendar"></div>
+    <p class="note">Toque em um dia para consultar ou registrar um acontecimento. O ponto dourado indica datas com registros.</p>
+  </section>
+
+  <section class="panel">
+    <h3 class="selected-title" id="selectedTitle">Selecione um dia</h3>
+    <div id="eventList"><p class="note">Os acontecimentos do dia aparecerão aqui.</p></div>
+    <button id="newEvent" style="width:100%;margin-top:12px">＋ Adicionar acontecimento neste dia</button>
+  </section>
+
+  <section class="panel hidden" id="editor">
+    <h3 class="selected-title" id="formTitle">Novo acontecimento</h3>
+    <form id="eventForm">
+      <input type="hidden" id="eventId">
+      <div class="formgrid">
+        <div><label for="eventDate">Data</label><input type="date" id="eventDate" min="2027-01-01" max="2027-12-31" required></div>
+        <div><label for="category">Categoria</label><select id="category"><option>Thelema</option><option>A∴A∴</option><option>O.T.O.</option><option>História</option><option>Nascimento ou falecimento</option><option>Data comemorativa</option><option>Pessoal</option></select></div>
+      </div>
+      <div><label for="eventName">Acontecimento</label><input id="eventName" maxlength="140" placeholder="Nome do acontecimento" required></div>
+      <div><label for="eventNotes">Observações e referências</label><textarea id="eventNotes" placeholder="Contexto histórico, fonte, observações..."></textarea></div>
+      <div class="toolbar"><button type="submit">Salvar registro</button><button type="button" class="secondary" id="cancelEdit">Cancelar</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3 class="selected-title">Ferramentas do calendário</h3>
+    <input id="search" type="search" placeholder="Pesquisar acontecimentos...">
+    <div id="searchResults"></div>
+    <div class="toolbar" style="margin-top:12px">
+      <button class="secondary" id="export">Exportar backup</button>
+      <button class="secondary" id="importBtn">Importar backup</button>
+      <button class="secondary" id="print">Imprimir / PDF</button>
+      <button class="secondary" id="install" hidden>Instalar aplicativo</button>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+    </div>
+    <p class="note">Seus registros ficam salvos neste aparelho. Exporte um backup regularmente para não perdê-los.</p>
+  </section>
+</main>
+<footer>93 · Calendário pessoal · Edição 2027</footer>
+<script>
+const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const KEY='thelemic-calendar-2027-v1';
+const initial=[
+ {id:'seed-1',date:'2027-04-08',name:'Primeiro dia da escrita do Livro da Lei',category:'Thelema',notes:'Primeiro dos três dias tradicionalmente associados à recepção do Liber AL vel Legis.'},
+ {id:'seed-2',date:'2027-04-09',name:'Segundo dia da escrita do Livro da Lei',category:'Thelema',notes:'Segundo dos três dias tradicionalmente associados à recepção do Liber AL vel Legis.'},
+ {id:'seed-3',date:'2027-04-10',name:'Terceiro dia da escrita do Livro da Lei',category:'Thelema',notes:'Terceiro dos três dias tradicionalmente associados à recepção do Liber AL vel Legis.'}
+];
+let events=loadEvents(), month=0, selected='2027-01-01', deferredPrompt=null;
+function loadEvents(){try{const x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x:initial.slice()}catch{return initial.slice()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(events))}
+function pad(n){return String(n).padStart(2,'0')}
+function dateKey(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
+function formatDate(s){return new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}
+function render(){
+ document.getElementById('monthTitle').textContent=months[month]+' 2027';
+ document.getElementById('prev').disabled=month===0;document.getElementById('next').disabled=month===11;
+ const cal=document.getElementById('calendar');cal.innerHTML='';
+ const offset=new Date(2027,month,1).getDay(), total=new Date(2027,month+1,0).getDate();
+ for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';cal.append(e)}
+ for(let d=1;d<=total;d++){
+  const key=dateKey(2027,month,d),btn=document.createElement('button');btn.className='day'+(selected===key?' selected':'');
+  btn.innerHTML=`<span>${d}</span>${events.some(e=>e.date===key)?'<i class="dot"></i>':''}`;
+  btn.addEventListener('click',()=>{selected=key;render()});cal.append(btn);
+ }
+ document.getElementById('selectedTitle').textContent=formatDate(selected);
+ const list=document.getElementById('eventList');list.innerHTML='';
+ const found=events.filter(e=>e.date===selected).sort((a,b)=>a.name.localeCompare(b.name));
+ if(!found.length){list.innerHTML='<p class="note">Nenhum acontecimento cadastrado neste dia.</p>'}
+ found.forEach(e=>{
+  const div=document.createElement('article');div.className='event';
+  const strong=document.createElement('strong');strong.textContent=e.name;div.append(strong);
+  const meta=document.createElement('div');meta.className='meta';meta.textContent=e.category;div.append(meta);
+  if(e.notes){const p=document.createElement('div');p.textContent=e.notes;div.append(p)}
+  const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Editar';edit.onclick=()=>editEvent(e.id);
+  const del=document.createElement('button');del.className='danger';del.textContent='Excluir';del.onclick=()=>deleteEvent(e.id);
+  actions.append(edit,del);div.append(actions);list.append(div);
+ });
+}
+function openEditor(date=selected,e=null){
+ document.getElementById('editor').classList.remove('hidden');
+ document.getElementById('formTitle').textContent=e?'Editar acontecimento':'Novo acontecimento';
+ document.getElementById('eventId').value=e?.id||'';
+ document.getElementById('eventDate').value=e?.date||date;
+ document.getElementById('eventName').value=e?.name||'';
+ document.getElementById('category').value=e?.category||'Thelema';
+ document.getElementById('eventNotes').value=e?.notes||'';
+ document.getElementById('eventName').focus();
+ document.getElementById('editor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function editEvent(id){const e=events.find(x=>x.id===id);if(e)openEditor(e.date,e)}
+function deleteEvent(id){if(confirm('Excluir este acontecimento?')){events=events.filter(e=>e.id!==id);persist();render()}}
+document.getElementById('newEvent').onclick=()=>openEditor();
+document.getElementById('cancelEdit').onclick=()=>document.getElementById('editor').classList.add('hidden');
+document.getElementById('eventForm').onsubmit=e=>{
+ e.preventDefault();const id=document.getElementById('eventId').value;
+ const item={id:id||('ev-'+Date.now()+'-'+Math.random().toString(16).slice(2)),date:document.getElementById('eventDate').value,name:document.getElementById('eventName').value.trim(),category:document.getElementById('category').value,notes:document.getElementById('eventNotes').value.trim()};
+ if(!item.name)return;
+ if(id)events=events.map(x=>x.id===id?item:x);else events.push(item);
+ selected=item.date;month=Number(item.date.slice(5,7))-1;persist();document.getElementById('editor').classList.add('hidden');render();
+};
+document.getElementById('prev').onclick=()=>{month=Math.max(0,month-1);selected='2027-'+pad(month+1)+'-01';render()};
+document.getElementById('next').onclick=()=>{month=Math.min(11,month+1);selected='2027-'+pad(month+1)+'-01';render()};
+document.getElementById('export').onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:'Calendário Thelêmico',year:2027,exportedAt:new Date().toISOString(),events},null,2)],{type:'application/json'});
+ download(blob,'calendario-themelico-2027-backup.json');
+};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.events;
+ if(!Array.isArray(incoming)||!incoming.every(x=>x.date&&x.name))throw Error();
+ if(confirm('Importar '+incoming.length+' registros? Os registros com o mesmo identificador serão substituídos.')){
+  const map=new Map(events.map(x=>[x.id,x]));incoming.forEach((x,i)=>map.set(x.id||('imp-'+Date.now()+'-'+i),{id:x.id||('imp-'+Date.now()+'-'+i),date:x.date,name:x.name,category:x.category||'Pessoal',notes:x.notes||''}));
+  events=[...map.values()].filter(x=>/^2027-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$/.test(x.date));persist();render();alert('Backup importado.');
+ }
+ }catch{alert('Não foi possível ler este backup. Verifique o arquivo JSON.')}
+ e.target.value='';
+};
+document.getElementById('print').onclick=()=>window.print();
+document.getElementById('search').oninput=e=>{
+ const q=e.target.value.toLocaleLowerCase('pt-BR'),box=document.getElementById('searchResults');box.innerHTML='';
+ if(!q)return;
+ events.filter(x=>(x.name+' '+x.category+' '+x.notes).toLocaleLowerCase('pt-BR').includes(q)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{
+  const b=document.createElement('button');b.className='secondary';b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px';
+  b.textContent=formatDate(x.date)+' — '+x.name;b.onclick=()=>{selected=x.date;month=Number(x.date.slice(5,7))-1;render();window.scrollTo({top:0,behavior:'smooth'})};box.append(b);
+ });
+};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('install').hidden=false});
+document.getElementById('install').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('install').hidden=true};
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script>
+</body></html>
